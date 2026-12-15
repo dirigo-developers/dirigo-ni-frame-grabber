@@ -1,21 +1,19 @@
 import ctypes
 from ctypes import POINTER, c_int8
-from typing import Optional, List
 
+from dirigo import units
+from dirigo.hw_interfaces.camera import FrameGrabber
+from dirigo.hw_interfaces.hw_interface import NoBuffers
+from dirigo.sw_interfaces.acquisition import AcquisitionProduct
 from imaqbindings import Board as IMAQBoard
 from imaqbindings import Buffer as IMAQBuffer
 from imaqbindings import enumerations as Im
-
-from dirigo import units
-from dirigo.hw_interfaces.hw_interface import NoBuffers
-from dirigo.sw_interfaces.acquisition import AcquisitionProduct
-from dirigo.hw_interfaces.camera import FrameGrabber
 
 
 class NIFrameGrabber(FrameGrabber):
     def __init__(self, device_name: str, **kwargs):
         self._board = IMAQBoard(device_name)
-        self._lines_per_buffer: Optional[int] = None
+        self._lines_per_buffer: int | None = None
 
         # configuring output trigger
         self._board.session_trigger_drive_2(
@@ -28,7 +26,7 @@ class NIFrameGrabber(FrameGrabber):
     def serial_write(self, message):
         self._board.session_serial_write(message)
     
-    def serial_read(self, nbytes: Optional[int] = None):
+    def serial_read(self, nbytes: int | None = None):
         """
         Reads up to nbytes. If nbytes is not specified, then reads up to the 
         specified termination character (e.g. \r).
@@ -109,7 +107,7 @@ class NIFrameGrabber(FrameGrabber):
         # b: Dirigo buffer index
         # s: sub-buffer index (within each Dirigo buffer)
         # i: IMAQ buffer index (list of all the sub-buffers)
-        self._buffers: List[IMAQBuffer] = []
+        self._buffers: list[IMAQBuffer] = []
         for b in range(nbuffers):
             buf = IMAQBuffer(
                 board=self._board,
@@ -156,7 +154,7 @@ class NIFrameGrabber(FrameGrabber):
         print(f"Stopping acquisition, acquired {i} frames")
         self._board.session_abort()
 
-    def get_next_completed_buffer(self, acquisition_product: AcquisitionProduct):
+    def get_next_completed_buffer(self, product: AcquisitionProduct):
         """
         Copy the next completed buffer into acquisition_product.
         
@@ -168,7 +166,7 @@ class NIFrameGrabber(FrameGrabber):
         b = self._buffers_transferred % len(self._buffers)
         print("Copying from buffer", b)
 
-        acquisition_product.data[:] = self._buffers[b].buffer
+        product.data[:] = self._buffers[b].buffer
         self._buffers_transferred += 1
 
     @property
