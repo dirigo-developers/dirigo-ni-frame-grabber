@@ -18,8 +18,8 @@ dependencies = [
 
 # deprecated
 [project.entry-points."dirigo_frame_grabbers"]
-ni_frame_grabber = "dirigo_ni_frame_grabber:NIFrameGrabber"
+ni_frame_grabber = "dirigo_ni_frame_grabber.dirigo_ni_frame_grabber:NIFrameGrabber"
 
 # new format
 [project.entry-points."dirigo.devices.frame_grabber"]
-ni = "dirigo_ni_frame_grabber:NIFrameGrabber"
+ni = "dirigo_ni_frame_grabber.dirigo_ni_frame_grabber:NIFrameGrabber"
