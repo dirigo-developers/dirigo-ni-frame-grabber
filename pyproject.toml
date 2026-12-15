@@ -1,17 +1,18 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "dirigo_ni_frame_grabber"
-version = "0.1.2"
+version = "0.1.3"
 description = "Plugin to use NI frame grabbers with Dirigo."
 authors = [
     {name = "T. D. Weber", email = "tweber@mit.edu"}
 ]
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = [
-    "dirigo",
+    "dirigo>=0.3.21",
     "imaqbindings"
 ]
 
